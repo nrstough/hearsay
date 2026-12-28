@@ -35,7 +35,7 @@ If the handoff dir already holds handoffs, read the newest one and match its sha
 - **Recent commits:** `git log --oneline -8`.
 - **At-risk artifacts:** run outputs, result JSONs, datasets, models living in job-tmp (`$CLAUDE_JOB_DIR/tmp`, `~/.claude/jobs/*/tmp`), a scratchpad dir, or anywhere regenerable-but-not-committed. Record their **paths** and whether they're **archived**. These are exactly what gets lost — a job-dir cleanup deletes them silently.
 - **In-flight work:** background jobs, cloud/remote runs, scheduled tasks, open PRs — anything that will still be running after this chat ends, plus how the next chat checks on it.
-- **Pipeline state (if mid `/plan-review`, `/workflow-review`, or any skill using `~/.claude/ownership-checks.md`, including a `/consult` whose response is still `UNREVIEWED`):** the phase reached, the **stakes classification** (LOW/HIGH, reason, any user override), every **Owner's statement** sentence given so far, copied **verbatim**, and, for HIGH, whether the test break check has run and its result. Before 3a writes the run spec, the Owner's statement exists only in this conversation, so the handoff is its only copy.
+- **Pipeline state (if mid `/plan-review`, `/workflow-review`, or any skill using `~/.claude/ownership-checks.md`, including a `/consult` whose response is still `UNREVIEWED`):** the phase reached, the **stakes classification** (LOW/HIGH, reason, any user override), every **freeze or approval the user has given so far**, with its date and their words copied **verbatim** (plus any Owner's statement recorded before 2026-12-22), and, for HIGH, whether the test break check has run and its result. Before 3a writes the run spec, the freeze record exists only in this conversation, so the handoff is its only copy.
 
 ## Step 2 — Capture the tests (non-negotiable)
 For the work in flight, list the tests/validation that matter:
@@ -62,11 +62,11 @@ Use this structure (adapt content, keep the sections):
 ## Pipeline state (only if mid a skill with ownership checks)
 - Phase: <P1 drafted | P1 frozen | P2 frozen | plan approved | executing | auditing>
 - Stakes: <LOW | HIGH> — <reason> <(user override: …)>
-- Owner's statement (verbatim, do not edit):
-  - P1 what it does: "<…>"  /  most likely wrong: "<…>"
-  - P2 what it does: "<…>"  /  most likely wrong: "<…>"
+- Freeze record (the user's words, verbatim, do not edit):
+  - P1 frozen <date>: "<…>"
+  - P2 frozen <date>: "<…>"
 - Break check (HIGH): <not yet run | CAUGHT | NOT CAUGHT → fix pending>
-A phase counts as frozen ONLY if its Owner's statement is recorded above. If it is missing, run that phase's freeze gate again; do not take "frozen" on this handoff's word.
+A phase counts as frozen ONLY if the user's freeze is recorded above. If it is missing, show that phase in full and ask the user to freeze it again; do not take "frozen" on this handoff's word.
 
 ## Environment / setup
 <the exact commands to get a working session: env activation, bootstrap script, env vars>

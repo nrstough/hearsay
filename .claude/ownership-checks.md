@@ -25,44 +25,32 @@ Classify the work and state it on one line, with a reason, before anything else:
 - If later work shows a LOW item reaches HIGH territory, reclassify upward and say so.
   Only the user can downgrade.
 
-## 2. Owner's statement gate
+## 2. Approval gate
 
-At each gate point a skill names, ask the user to type, **in their own words**:
+At each gate point a skill names, stop, show the user what they are approving, and wait
+for their approval.
 
-1. **One sentence on what this step does / decides.**
-2. **The most likely way it is wrong.** Required for HIGH; skip it for LOW.
-
-Rules:
-- **"freeze", "looks good", "lgtm", "yes", "go", "ship it" or similar, on their own, are
-  not approval.** Reply in one line asking for the sentence(s); do not proceed.
-- **Do not write the sentence for them**, and do not offer a model answer to copy. Their
-  wording is the point.
-- **Check the sentence against what you drafted.** If it describes something different,
-  misses the core of it, or contradicts it, say plainly where they differ. Then either
-  your draft is wrong (fix it and re-present) or their reading is (next rule).
-- **If it doesn't match, or they say they can't write it:** explain the step in plain
-  English, no jargon, no file names, a few short sentences. Then ask again.
-- **Feed the risk forward.** A "most likely way it is wrong" is not a formality: turn it
-  into a test, a check, or an explicit question in the next step, and say where it went.
-- **A partial answer** that covers a minor piece but misses the core gets the plain
-  explanation and a re-ask, the same as a wrong one.
-
-**Answers that never pass.** Judge by comparing what the answer *claims* against what you
-drafted, never by how fluent or reasonable it sounds. Reject, and name which of these it is:
-
-| Pattern | Example |
-|---------|---------|
-| Bare approval with filler | "fix everything", "do it all", "yes that", "it does the thing" |
-| Pointing elsewhere | "same as before", "as discussed", "what you said", "see the plan" |
-| Restating the question | "it does what this phase does" |
-| Pasted text | 8+ consecutive words lifted from the draft, spec or plan, even if accurate. Ask for it in their words |
-| Non-specific risk | "might have bugs", "could break", "something could go wrong" |
-| **Plausible but wrong** | Fluent and confident, but names a different problem, approach or mechanism than the draft. Name the exact mismatch ("you said it caches results; it actually recomputes them") |
-
-- **Keep the sentences verbatim**, typos and all, under a heading `## Owner's statement`
-  in the skill's record (run spec, consult response, report). Once written they are
-  frozen: never edit, paraphrase, or tidy them. If no file exists yet, carry them in the
-  conversation until one does. `/handoff` carries them across chats.
+- **A plain approval passes**: "freeze", "yes", "go ahead", "looks good" or similar.
+- **Never ask the user to type a description of the step, or its risk, in their own
+  words**, and never hold an approval back for want of one. The Owner's statement gate
+  that stood here was removed by the owner on 2026-12-22 ("they aren't net positive
+  anymore"). Where a skill, or an older repo copy of one, still asks for the user's
+  sentences or says a bare approval does not pass, this section wins.
+- **Show before you ask.** The user approves what is in front of them: the full phase,
+  plan, fix or decision, in plain English (§4 for HIGH).
+- **Never approve on the user's behalf**, and never read silence as approval.
+- **Name the risk yourself.** For HIGH, state the most likely way the step is wrong, as
+  your own view, and turn it into a test, a check, or an explicit question in the next
+  step. Say where it went. If the user adds or corrects a risk, feed theirs forward the
+  same way.
+- **Real input is still the user's.** What they want to ask, a preference, a priority or
+  a choice between options comes from them. That is an answer, not a gate, and it can be
+  as short as they like.
+- **Record the approval** in the skill's record (run spec, consult response, report,
+  commit message): the date and the user's words, verbatim. If no file exists yet, carry
+  them in the conversation until one does. `/handoff` carries them across chats.
+- Statements recorded before 2026-12-22 under `## Owner's statement` stay as written:
+  never edit, paraphrase or tidy them.
 
 ## 3. Test break check (HIGH, whenever code and tests change)
 
@@ -95,15 +83,15 @@ Before the user approves anything HIGH (a plan, a fix, a fanout, a train decisio
 on outside advice), lead with 3–5 plain-English bullets: what will behave differently,
 before → after, and who or what sees the difference. No file paths, line numbers,
 function names or jargon. The user should be able to explain what they are approving from
-this alone. If it doesn't match their earlier Owner's statement, say so.
+this alone. If it doesn't match what they approved earlier, say so.
 
 ## Where each skill applies them
 
-| Skill | Triage | Owner's statement gate | Break check | HIGH summary |
+| Skill | Triage | Approval gate (§2) | Break check | HIGH summary |
 |-------|--------|------------------------|-------------|--------------|
 | `plan-review` | start of P1 | P1 freeze, P2 freeze | post-commit | STOP 3 |
 | `workflow-review` | start of P1 | P1 freeze, P2 freeze | post-commit | STOP 3 |
-| `p3` | from run spec, else now | before executing, if no statement exists | post-commit | before executing |
+| `p3` | from run spec, else now | before executing, if no freeze is recorded | post-commit | before executing |
 | `consult` | Step 1 | before drafting, before sending, each clarifying round, on the response | — | before acting on the advice |
 | `diagnose` | Phase 1 | before the fix (Phase 5) | the regression test, by reverting the fix | at the post-mortem |
 | `bug-investigate` | per bug | before any fix or ledger patch is applied | per HIGH fix | per HIGH bug |
