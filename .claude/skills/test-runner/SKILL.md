@@ -84,12 +84,13 @@ For each failure:
 state the contract move in one sentence, debug the failure instead.
 
 **Stale tests in HIGH territory** (core logic, scoring, model output, user-facing results,
-data handling; see `~/.claude/ownership-checks.md`): the one sentence must come from the
-**user**, not from you. Show the old contract and the new one in plain English, then ask
-them to state the contract move in their own words, plus the most likely way the old test
-was right. Don't touch the test until that passes, and put their sentence verbatim in the
-commit message. A **real-regression fix** in HIGH territory gets the same gate before it
-is applied, and the test break check after it is committed.
+data handling; see `~/.claude/ownership-checks.md`): the user approves the contract move
+before the test changes. Show the old contract and the new one in plain English, with
+your one sentence and the most likely way the old test was right, then ask for their
+approval; a plain approval passes (§2). Don't touch the test until then, and put the
+sentence and their approval in the commit message. A **real-regression fix** in HIGH
+territory gets the same gate before it is applied, and the test break check after it is
+committed.
 
 ## Output format
 

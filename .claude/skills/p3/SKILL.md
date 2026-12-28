@@ -30,12 +30,13 @@ and have been reviewed by the user.
    `Cargo.toml`, `go.mod`). If no test command exists, say so explicitly in the results
    rather than silently skipping regression.
 5. **Ownership checks** (read `~/.claude/ownership-checks.md`). Find the plan's run spec
-   and read its `**Stakes:**` line and `## Owner's statement`.
+   and read its `**Stakes:**` line and its `## Freeze record` (`## Owner's statement` in
+   run specs frozen before 2026-12-22).
    - No Stakes line: triage now (§1) and add it to the plan file.
-   - HIGH with no Owner's statement (the plan was approved outside `/plan-review`):
-     give the plain-English summary (§4), then run the Owner's statement gate (§2) on the
-     plan before starting. Record the sentences verbatim in the plan file under
-     `## Owner's statement`.
+   - HIGH with neither (the plan was approved outside `/plan-review`): give the
+     plain-English summary (§4), then get the user's approval of the plan (§2; a plain
+     "go ahead" passes) before starting. Record the approval, with its date, in the plan
+     file under `## Freeze record`.
    This all happens before execution starts. The no-questions rule applies after it.
 
 ## Execute

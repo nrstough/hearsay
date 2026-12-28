@@ -22,18 +22,19 @@ Three things make this skill earn its keep: (1) an outsider has *zero* project c
 ## Ownership checks
 
 **Read `~/.claude/ownership-checks.md` before Step 1.** It defines stakes triage, the
-Owner's statement gate, and the plain-English summary. This skill uses four gates, one at
+approval gate, and the plain-English summary. This skill uses four gates, one at
 each handoff:
 
-| Gate | When | The user types, in their own words |
+| Gate | When | What the user confirms or decides |
 |------|------|-------------------------------------|
-| **A. The ask** | Before drafting | What they're asking and what they'll do with the answer. HIGH: what they expect to hear, and the most likely way that expectation is wrong. |
+| **A. The ask** | Before drafting | What they're asking and what they'll do with the answer. |
 | **B. Before sending** | Before the prompt text is handed over | The top ask and why it comes first. |
 | **C. Clarifying questions** | Every round the source asks questions | The answer to every judgment question (facts are measured, not typed). |
-| **D. The response** | When the answer comes back | What they'll do and not do because of it. HIGH: the most likely way the advice is wrong for this project. |
+| **D. The response** | When the answer comes back | What they'll do and not do because of it. |
 
-The gate rules from ownership-checks §2 apply at every gate: a bare "ok", "send it" or
-"looks good" does not pass, and you never write their sentence for them.
+The gate rules from ownership-checks §2 apply at every gate: state your reading of each
+item, and the user confirms or corrects it. A plain "ok" or "send it" passes; the user is
+never asked to restate anything in their own words, and you never approve for them.
 
 ## Step 0 — Resolve where records live (automatic)
 
@@ -59,12 +60,13 @@ more useful than a new question.
    - **Target:** frontier LLM (strategic opinion) or human expert? — changes tone/length/hand-holding.
    - **Primary ask:** ranked path-forward / yes-no feasibility / fresh-eyes critique / a specific question.
    - **Scope:** whole project or one subsystem.
-3. **Gate A.** Before drafting anything, ask the user for, in their own words:
-   - **What are you asking, and what will you do with the answer?**
-   - HIGH: **What do you expect them to say, and what's the most likely way you're wrong?**
+3. **Gate A.** Before drafting anything, state in a line or two what you understand the
+   user to be asking and what the answer is for, and ask them to confirm or correct it.
+   - HIGH: also say what answer you expect back and the most likely way that expectation
+     is wrong, as your own view. The user may replace it with theirs.
 
-   Their answer sets the asks. You may suggest additional asks, but mark each one
-   *"added by Claude"* and keep it only if the user agrees at Gate B. Their expectation is
+   The confirmed ask sets the asks. You may suggest additional asks, but mark each one
+   *"added by Claude"* and keep it only if the user agrees at Gate B. The expectation is
    the baseline the response gets compared against at Gate D.
 
 ## Step 2 — Build the self-contained overview (inspect; don't hand-wave)
@@ -90,12 +92,11 @@ Structure (adapt; this is the shape that works):
    - what we're telling them about the project (the 3–4 facts that matter most);
    - the asks, ranked, one plain line each, with any *"added by Claude"* asks marked;
    - what we're deliberately leaving out or have told them is ruled out.
-2. **Gate B.** Ask the user for **the top ask in their own words, and why it comes first.**
-   If it doesn't match the draft's first ask, either re-rank the draft or explain the
-   difference plainly and ask again.
+2. **Gate B.** Show the ranked asks and ask the user to **approve the order or change
+   it**. A plain approval passes. If they name a different top ask, re-rank the draft.
 3. Only after Gate B passes:
    - Save the prompt to `{consult-dir}/<YYYY-MM-DD>_<slug>_CONSULTATION.md`, with the
-     Gate A and Gate B sentences verbatim under `## Owner's statement` at the top.
+     user's Gate A and Gate B answers, with the date, under `## Owner's approval` at the top.
    - Present the full text in-chat for copy-paste (clearly marked "copy below the line").
 
 ## Step 4 — Clarifying-question rounds (Gate C, every round)
@@ -110,9 +111,9 @@ assume…" defaults). Don't answer them all yourself. For each question:
      came from. Never accept the source's assumed default; those defaults can be wrong
      (e.g. a latency ceiling assumed 5× tighter than the real budget).
    - **JUDGMENT**: a priority, preference, constraint, risk tolerance, or "what matters
-     more to you". **Only the user answers these, in their own words.** You may explain
+     more to you". **Only the user answers these**, as briefly as they like. You may explain
      the trade-off plainly, but don't propose the answer.
-3. Assemble the reply only once every JUDGMENT answer has been typed. Then hand it over
+3. Assemble the reply only once every JUDGMENT answer has been given. Then hand it over
    to send.
 
 Append each round (their questions, the FACT/JUDGMENT sort, the answers) to the response
@@ -131,13 +132,11 @@ When the user pastes the external answer:
    - **where it disagrees with what the user expected at Gate A**;
    - claims that contradict the project's real facts (verify against code or data before
      saying so), and anything suggesting they misunderstood the project.
-3. **Gate D.** Ask the user, in their own words:
-   - **What will you do because of this, and what won't you do?**
-   - HIGH: **What's the most likely way this advice is wrong for this project?**
-
-   If their takeaway misses or misstates the source's main recommendation, say so
-   plainly, explain that part again, and ask again.
-4. Write `## Owner's takeaway` (Gate D sentences, verbatim) into the response doc, then
+3. **Gate D.** State what you propose to do because of this and what you propose not to
+   do, and for HIGH the most likely way the advice is wrong for this project, as your own
+   view. Ask the user to approve or change it. A plain approval passes.
+4. Write `## Owner's takeaway` (what the user approved at Gate D, their words verbatim)
+   into the response doc, then
    the synthesis of actionable points (what to do, what to ignore, and why). Flip the
    status to `Status: REVIEWED <date>`.
 5. **Follow-up rounds:** refine the prompt or draft follow-up questions, run Gate B on

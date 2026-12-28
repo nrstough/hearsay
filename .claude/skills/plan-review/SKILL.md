@@ -18,8 +18,8 @@ global file doesn't exist (cloud sessions).
 Four phases, three user stops.
 
 ```
-P1 (stakes triage + problem) → freeze gate → user freezes
-P2 (tests + doc impact) → freeze gate → user freezes ("freeze" or "freeze deep")
+P1 (stakes triage + problem) → full P1 shown → user freezes
+P2 (tests + doc impact) → full P2 shown → user freezes ("freeze" or "freeze deep")
 Write specs → Plan (standard or deep + Codex-reviewed) → user approves (HIGH: core-logic summary first)
 Execute → tests → commit → break check (HIGH) → Claude critique → Codex audit → present results
 ```
@@ -32,8 +32,9 @@ engaging, and the pipeline runs with nobody owning the decisions. **Read
 they happen. Three checks put friction only where it matters:
 
 1. **Stakes triage** (start of P1) — LOW or HIGH. Decides how much of the rest applies.
-2. **Freeze gate** (P1 and P2) — the user states the phase in their own words before it
-   can freeze. Saved verbatim as the **Owner's statement** in the run spec.
+2. **Freeze** (P1 and P2) — the user sees the complete phase in-message and freezes it.
+   A plain "freeze" is enough; the user is never asked to restate the phase in their own
+   words (ownership-checks §2; owner directive, 2026-12-22).
 3. **Test break check** (HIGH only, post-commit) — prove the key test can actually fail.
 
 Plus, for HIGH changes, a plain-English core-logic summary at STOP 3. None of these are
@@ -92,33 +93,34 @@ do NOT invent a three-layer doc tree for a project that doesn't have one.
 4. You may read files, explore, research — but do NOT write any files yet
 5. Present P1 to the user (stakes line first, then the Phase 0 resolved conventions)
 
-### >>> STOP 1: Freeze gate, then the user freezes P1 <<<
+### >>> STOP 1: The user freezes P1 <<<
 
-Run the **freeze gate** below. Once the user's sentences pass, **show the complete P1
-in-message** — stakes, conventions, problem, approach, decisions carried in, the Owner's
-statement verbatim, and the risks fed forward — so the user reads the whole thing as it
-will be saved. P1 is frozen only when the user confirms that full view. Then move to
-Phase 2. (2026-10-10, user directive: the user must see the entire P1 before it freezes,
-not just the gate exchange.)
+**Show the complete P1 in-message** — stakes, conventions, problem, approach, decisions
+carried in, and the risks fed forward — so the user reads the whole thing as it will be
+saved. P1 is frozen only when the user confirms that full view; a plain "freeze" or
+"yes" is enough (see "Freezing a phase" below). Then move to Phase 2. (2026-10-10, user
+directive: the user must see the entire P1 before it freezes.)
 
 **P1 rules:** Plain English, no implementation details, no test details.
 
-### Freeze gate (used at STOP 1 and STOP 2)
+### Freezing a phase (STOP 1 and STOP 2)
 
-The Owner's statement gate (ownership-checks §2), applied to a phase:
-
-1. **What this phase does.** P1: the problem and the approach. P2: what the tests will prove.
-2. **Most likely way it is wrong** (HIGH only). P1: how the approach could be the wrong
-   fix. P2: a failure the tests could miss.
+The approval gate (ownership-checks §2), applied to a phase. The user is **not** asked to
+state the phase or its risk in their own words (owner directive, 2026-12-22: the Owner's
+statement gate was removed). The freeze is the user's plain confirmation of the complete
+phase shown in-message.
 
 Specific to this pipeline:
-- **Feed the risk forward.** The P1 risk becomes a required row in the P2 failure-mode
+- **Name the risk yourself** (HIGH only). P1 ends with the most likely way the approach
+  is the wrong fix; P2 with a failure the tests could miss. Mark both as yours; the user
+  may add to them or correct them.
+- **Feed the risk forward.** Every P1 risk becomes a required row in the P2 failure-mode
   inventory. The P2 risk must map to a named test before P2 freezes; add the test if
   it is missing.
-- No files exist yet, so carry the sentences in the conversation and write them into
-  the run spec in 3a.
-- At STOP 2 the user also says "freeze" or "freeze deep". If they give only the
-  sentences, ask which mode.
+- No files exist yet, so carry the user's freeze words in the conversation and write
+  them into the run spec in 3a.
+- At STOP 2 the user says "freeze" or "freeze deep". If they approve without saying
+  which, ask which mode.
 
 ---
 
@@ -131,8 +133,8 @@ Specific to this pipeline:
    - Enumerate, per component/stage the change touches, **all the things that could
      go wrong** — then derive the tests from that inventory. The inventory appears in
      P2 itself (a failure-mode → test table per stage), not just the test names.
-   - **The owner's P1 risk** ("most likely way it is wrong", HIGH only) is a required
-     row with at least one test.
+   - **Every risk in the frozen P1** (HIGH only), including any the user added, is a
+     required row with at least one test.
    - **Map every historical bug class in the touched area to at least one test.**
      Search the project's bug log, run specs, and memory for what has ALREADY bitten in
      this area (decode/orientation bugs, silent stale artifacts, cascading transforms,
@@ -160,13 +162,13 @@ Specific to this pipeline:
    core logic, which the post-commit test break check will mutate against.
 5. Present P2 to the user — include which docs will be created/updated
 
-### >>> STOP 2: Freeze gate, then the user freezes P2 <<<
+### >>> STOP 2: The user freezes P2 <<<
 
-Run the **freeze gate** (see Phase 1). Once the sentences pass, **show the complete P2
-in-message** — the failure-mode table, every test with its command, acceptance criteria,
-the doc list, the break-check candidate, and the Owner's statement verbatim — so the
-user reads it whole before freezing. P2 is frozen only when the user confirms that full
-view and has said "freeze" or "freeze deep". Then move to Phase 3.
+**Show the complete P2 in-message** — the failure-mode table, every test with its
+command, acceptance criteria, the doc list, and the break-check candidate — so the user
+reads it whole before freezing. P2 is frozen only when the user confirms that full view
+by saying "freeze" or "freeze deep" (see "Freezing a phase" in Phase 1). Then move to
+Phase 3.
 
 - **"freeze"** — standard planning (single-agent exploration → plan)
 - **"freeze deep"** — deep planning (parallel multi-agent exploration + critique agent → plan)
@@ -183,12 +185,12 @@ After P2 freeze, do ALL of the following without stopping:
 
 1. Create the **run spec** (`{run-spec-dir}/{CHANGE_NAME}.md`). It holds the frozen P1
    and P2 **as shown to the user at STOP 1 and STOP 2** (problem, approach, failure-mode
-   table, tests, doc list), the Owner's statements, and the technical spec of what will
+   table, tests, doc list), the freeze record, and the technical spec of what will
    change. It must contain:
    - `**Stakes:** LOW | HIGH — <reason>` (plus any user override and why)
-   - `## Owner's statement` with `### P1` and `### P2` subsections holding the user's
-     freeze-gate sentences **verbatim**, labelled "What it does" and "Most likely way it
-     is wrong" (the second omitted for LOW)
+   - `## Freeze record` with `### P1` and `### P2` entries: the date and the user's words
+     that froze each phase, **verbatim**, plus anything they said about what it does or
+     how it could be wrong
    - For HIGH: `## Test break check` with the chosen test, to be filled in post-commit
 2. Create or update the **feature spec** (`{feature-spec-dir}/{FEATURE_NAME}.md`)
 3. Update **super docs** if affected
@@ -230,7 +232,7 @@ After P2 freeze, do ALL of the following without stopping:
 ### >>> STOP 3: Present plan + Codex review to user <<<
 
 3. **HIGH changes: lead with a core-logic summary** (ownership-checks §4), before the
-   plan. If it doesn't match the P1 Owner's statement, say so here.
+   plan. If it doesn't match the frozen P1, say so here.
 4. Present EVERY step of the plan to the user — not a summary, the complete plan
 5. Present the Codex review findings and how they were addressed
 6. **STOP. Do NOT proceed to execution.** Wait for explicit approval ("go ahead", "implement", "do it")
@@ -291,9 +293,11 @@ quota-limited rounds on things a Claude critique caught for free.)
      - **Plan adherence** — verify each design decision (D1, D2, …) is implemented AS STATED,
        including its **edge / fallback path** (fallback engines, nil/empty inputs, boundary
        values), not just the happy path. Actively try to break each new / changed function.
-     - **Freeze integrity** — the run spec has a Stakes line and an `## Owner's statement`
-       with P1 and P2 entries. This pipeline always triages, so a missing classification
-       or statement is a Fail here (not N/A as the generic rubric allows).
+     - **Freeze integrity** — the run spec has a Stakes line and a `## Freeze record` with
+       P1 and P2 entries (a run spec frozen before 2026-12-22 carries `## Owner's
+       statement` instead, which counts). This pipeline always triages, so a missing
+       classification or freeze record is a Fail here (not N/A as the generic rubric
+       allows).
      - **Test sensitivity** — for HIGH, the break-check record exists, the mutation was
        realistic and in the core logic, the test is the one most tied to it, and the
        mutation appears in no commit (`git log -p <base>..HEAD`).
@@ -354,8 +358,8 @@ Run specs are frozen after commit — never modify a previous run spec. Feature 
 
 | Phase | What happens | User says |
 |-------|-------------|-----------|
-| P1 | Stakes triage + problem discussed (+ resolved conventions) | Owner's statement (what it does; + most likely way it's wrong if HIGH), then frozen |
-| P2 | Tests + doc impact discussed | Owner's statement, plus "freeze" or "freeze deep" |
+| P1 | Stakes triage + problem discussed (+ resolved conventions); full P1 shown | "freeze" |
+| P2 | Tests + doc impact discussed; full P2 shown | "freeze" or "freeze deep" |
 | Specs + Plan | Specs written; HIGH: core-logic summary; plan + Codex review presented | "go ahead" |
 | Execute | Results + break check (HIGH) + audit presented | direction |
 
@@ -373,7 +377,7 @@ Three stops. Everything between stops is automatic.
 - **Run specs are frozen after commit** — never modify a previous run spec
 - **NEVER skip the plan presentation stop.** The user MUST see and approve the full plan before execution.
 - **Stakes triage is never skipped; unsure means HIGH.** Only the user can downgrade.
-- **A bare "freeze" / "looks good" never passes a freeze gate.** The Owner's statement is the user's own words, saved verbatim, never written for them.
+- **A phase freezes only after the user has seen it complete in-message.** A plain "freeze" then passes; never ask the user to restate the phase in their own words, and never freeze on their behalf.
 - **The break-check mutation never leaves its scratch worktree.** Delete the worktree afterwards.
 - **Codex post-commit audit is REQUIRED** — never skip it. If it fails after retry, hard stop and report.
 - **Audit findings are automatically fixed** — do not present findings and wait. Fix them immediately (code, docs, tests), commit, re-audit, then present the final results.

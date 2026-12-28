@@ -20,7 +20,7 @@ A discipline for hard bugs. Skip phases only when explicitly justified.
 
 Read `~/.claude/ownership-checks.md` at the start. In this skill:
 - **Stakes triage** when you start Phase 1, based on the code the bug lives in.
-- **Owner's statement gate** before the fix is applied (Phase 5). It blocks, even though
+- **Approval gate** (§2) before the fix is applied (Phase 5). It blocks, even though
   the hypothesis checkpoint in Phase 3 does not.
 - **Break check:** the regression test failing before the fix *is* the break check, as
   long as you actually watched it fail. Record it.
@@ -115,11 +115,11 @@ A correct seam is one where the test exercises the **real bug pattern** as it oc
 
 **If no correct seam exists, that itself is the finding.** Note it. The codebase architecture is preventing the bug from being locked down. Flag this for the next phase.
 
-**Owner's statement gate (before the fix).** For HIGH, first give the plain-English
-summary (ownership-checks §4): what is broken, why, and what the fix changes. Then ask the
-user, in their own words, for **what the bug is** and (HIGH) **the most likely way this fix
-is wrong**. Turn that risk into a test or a check, and say which. This gate does not get
-skipped when the user is AFK; wait for it.
+**Approval gate (before the fix).** For HIGH, first give the plain-English summary
+(ownership-checks §4): what is broken, why, and what the fix changes, plus **the most
+likely way this fix is wrong**, as your own view. Then ask the user to approve the fix; a
+plain approval passes (ownership-checks §2). Turn the risk into a test or a check, and
+say which. This gate does not get skipped when the user is AFK; wait for it.
 
 If a correct seam exists:
 
@@ -142,7 +142,7 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message — so the next debugger learns
-- [ ] The stakes line, the Owner's statement (verbatim) and the break-check line are in the commit message body (or the run spec, if one exists)
+- [ ] The stakes line, the user's approval (their words, verbatim) and the break-check line are in the commit message body (or the run spec, if one exists)
 
 **Then ask: what would have prevented this bug?** If the answer involves architectural change (no good test seam, tangled callers, hidden coupling) hand off to the `/improve-codebase-architecture` skill with the specifics. Make the recommendation **after** the fix is in, not before — you have more information now than when you started.
 

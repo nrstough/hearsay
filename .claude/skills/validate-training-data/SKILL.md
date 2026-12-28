@@ -107,9 +107,10 @@ Close with a **train / don't-train verdict** and the blocking items, ranked.
 
 **Verdict gate.** The train decision is the user's. Lead with the plain-English summary
 (ownership-checks §4): what is wrong with the data, if anything, and what training on it
-would do to the model. Then the user states, in their own words, **the decision and why**,
-plus (HIGH) **the most likely way the data is still wrong**. That risk becomes a check in
-the training run's evaluation. Save the report with `## Owner's statement` (verbatim) to
+would do to the model, plus (HIGH) **the most likely way the data is still wrong**, as
+your own view. Then the user gives **the decision**; a plain "train" or "don't train"
+passes (§2). That risk becomes a check in the training run's evaluation. Save the report
+with `## Owner's decision` (their words, verbatim) to
 the project's reports dir if it has one, so the training run spec can cite it.
 
 ## Rules
